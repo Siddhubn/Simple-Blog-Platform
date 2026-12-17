@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172b25">
+  <title>{% block title %}Fieldnotes{% endblock %} · Simple Blog Platform</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='editorial.css') }}">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="shell nav-shell">
+      <a class="brand" href="{{ url_for('index') }}" aria-label="Fieldnotes home">
+        <svg class="brand-icon" width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#dbf4ac"/><path d="M10 9h12l4 4v14H10zM22 9v5h4M14 18h8m-8 4h6" fill="none" stroke="#1e352b" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Fieldnotes<span>.</span></span>
+      </a>
+      <nav class="navigation" aria-label="Main navigation">
+        <a class="nav-link" href="{{ url_for('index') }}"{% if request.endpoint == 'index' %} aria-current="page"{% endif %}>Explore</a>
+        {% if session.get('user_id') %}
+          <a class="nav-link" href="{{ url_for('dashboard') }}"{% if request.endpoint == 'dashboard' %} aria-current="page"{% endif %}>Dashboard</a>
+          <a class="nav-link" href="{{ url_for('profile', user_id=session['user_id']) }}"{% if request.endpoint == 'profile' and request.view_args.get('user_id') == session['user_id'] %} aria-current="page"{% endif %}>Profile</a>
+          <a class="nav-link" href="{{ url_for('logout') }}">Sign out</a>
+        {% else %}
+          <a class="nav-link" href="{{ url_for('login') }}"{% if request.endpoint == 'login' %} aria-current="page"{% endif %}>Sign in</a>
+          <a class="button compact" href="{{ url_for('register') }}"{% if request.endpoint == 'register' %} aria-current="page"{% endif %}>Join</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="shell main" tabindex="-1">
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}<div class="notices" aria-label="Notifications">
+        {% for message in messages %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
+      </div>{% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="shell footer"><span>Fieldnotes.</span><span>A space to write, read, and respond.</span></footer>
+</body>
+</html>

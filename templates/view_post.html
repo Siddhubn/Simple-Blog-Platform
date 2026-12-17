@@ -1,34 +1,35 @@
-<h3>Comments</h3>
-<div>
-  {% for comment in comments %}
-    <div style="margin-bottom: 10px;">
-      <strong>{{ comment.username }}</strong> 
-      <small>{{ comment.timestamp }}</small><br>
-      {{ comment.content }}
-      
-      {% if session.get('user_id') == comment.user_id %}
-        <form action="{{ url_for('delete_comment', comment_id=comment.id) }}" method="POST" style="display:inline;">
-          <button type="submit">❌</button>
-        </form> <br>
+{% extends "base.html" %}
+{% block title %}{{ post.title }}{% endblock %}
+{% block content %}
+<div class="reading">
+  <a class="text-link back-link" href="{{ url_for('index') }}">← Back to stories</a>
+  <article class="card reading-card" aria-labelledby="story-title">
+    <header><p class="eyebrow">Fieldnotes / Story</p><h1 id="story-title">{{ post.title }}</h1>
+      <p class="muted">{{ post.timestamp[:10] if post.timestamp else '' }}{% if post.timestamp %} · {% endif %}{{ post.like_count or 0 }} {{ 'like' if post.like_count == 1 else 'likes' }}</p></header>
+    <div class="reading-body">{{ post.content }}</div>
+  </article>
+  <section id="discussion" aria-labelledby="discussion-title">
+    <div class="section-bar"><div><p class="eyebrow">The conversation</p><h2 id="discussion-title">Responses</h2></div><span class="badge">{{ comments|length }}</span></div>
+    <div class="stack">
+      {% for comment in comments %}
+      <article class="card comment">
+        <header><span class="avatar" aria-hidden="true">{{ (comment.username or 'R')[0]|upper }}</span><div><strong>{{ comment.username or (session.get('username') if session.get('user_id') == comment.user_id else 'Reader') }}</strong><div class="muted">{{ comment.timestamp or '' }}</div></div></header>
+        <p class="preserve">{{ comment.content }}</p>
+        {% if session.get('user_id') == comment.user_id %}<form method="post" action="{{ url_for('delete_comment', comment_id=comment.id) }}"><button class="button danger compact" type="submit">Delete comment</button></form>{% endif %}
+      </article>
+      {% else %}
+      <p class="empty">No responses yet. Start the conversation below.</p>
+      {% endfor %}
+      {% if session.get('user_id') %}
+      <form class="card stack" method="post" action="{{ url_for('comment', post_id=post.id) }}">
+        <label class="field" for="response">Leave a response</label>
+        <textarea id="response" name="content" rows="4" required placeholder="Share a thought about this story…"></textarea>
+        <div><button class="button" type="submit">Post comment</button></div>
+      </form>
+      {% else %}
+      <p class="empty"><a class="text-link" href="{{ url_for('login') }}">Sign in</a> to join the conversation.</p>
       {% endif %}
     </div>
-  {% else %}
-    <p>No comments yet. <br> <a href="{{ url_for('index') }}">Back to Post</a></p>
-  {% endfor %}
+  </section>
 </div>
-
-{% if session.get('user_id') %}
-  <!-- Comment form if logged in -->
-  <form action="{{ url_for('comment', post_id=post.id) }}" method="POST">
-    <textarea name="content" rows="3" placeholder="Write a comment..." required></textarea><br>
-    <button type="submit">Post Comment</button>
-  </form>
-
-  <!-- Option to cancel and go back to posts page -->
-  <p><a href="{{ url_for('index') }}">Back to Posts</a></p>
-  
-{% else %}
-  <!-- If the user is not logged in, show login prompt -->
-  <p><a href="{{ url_for('login') }}">Login</a> to comment.</p> |
-  <a href="{{ url_for('index') }}">Go to Posts</a>
-{% endif %}
+{% endblock %}
