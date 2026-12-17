@@ -1,11 +1,32 @@
-<h2>Create New Post</h2>
-<form method="POST">
-  <input type="text" name="title" placeholder="Post Title" required><br><br>
-  <textarea name="content" placeholder="Write your blog content here..." rows="10" cols="50" required></textarea><br><br>
-  <label>
-    <input type="checkbox" name="is_public" checked> Make Public
-  </label><br><br>
-  <button type="submit">Post</button>
+{% extends "base.html" %}
+{% block title %}Write a story{% endblock %}
+{% block body_class %}author-page{% endblock %}
+{% block content %}
+<header class="page-head">
+  <p class="eyebrow">Writer’s desk</p>
+  <h1>Write a story</h1>
+  <p class="muted">Give your idea a title, write the story, and choose whether it appears in the public feed.</p>
+</header>
+<form method="post" class="editor-layout">
+  <section class="card stack compose-main" aria-label="Story content">
+    <label class="field" for="story-title">Title
+      <input id="story-title" name="title" type="text" placeholder="Give your story a title" required>
+    </label>
+    <label class="field" for="story-content">Story
+      <textarea id="story-content" name="content" rows="12" placeholder="Start writing here…" required></textarea>
+    </label>
+  </section>
+  <aside class="card stack compose-side" aria-label="Publishing options">
+    <div>
+      <p class="eyebrow">Publishing</p>
+      <h2>Feed visibility</h2>
+    </div>
+    <label class="field" for="story-public"><span><input id="story-public" name="is_public" type="checkbox" checked aria-describedby="visibility-help"> Show in public feed</span></label>
+    <p class="hint" id="visibility-help">Leave this unchecked to keep the story unlisted. People with a direct link may still read it.</p>
+    <div class="actions">
+      <button class="button" type="submit">Create post</button>
+      <a class="button secondary" href="{{ url_for('dashboard') }}">Cancel</a>
+    </div>
+  </aside>
 </form>
-
-<a href="{{ url_for('dashboard') }}">Back to Dashboard</a>
+{% endblock %}

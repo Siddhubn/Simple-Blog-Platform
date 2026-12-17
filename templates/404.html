@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}Page not found{% endblock %}
+{% block content %}
+<section class="card missing"><p class="eyebrow">404 / Page not found</p><h1>This page is missing.</h1><p class="lead">The address may have changed. The public journal is still open.</p><a class="button" href="{{ url_for('index') }}">Back to stories <span aria-hidden="true">↗</span></a></section>
+{% endblock %}

@@ -1,42 +1,25 @@
-<h2>{{ user.username }}'s Profile</h2>
-
-{% if user.profile_pic %}
-  <img src="{{ url_for('static', filename='profile_pics/' + user.profile_pic) }}" width="120">
-{% endif %}
-
-{% if 'user_id' in session and user.id == session['user_id'] %}
-<br><br><a href="{{ url_for('dashboard') }}">Go to Dashboard</a>
-{% endif %}
-
-{% if user.bio %}
-  <p><strong>Bio:</strong> {{ user.bio }}</p>
-{% endif %}
-
-<p>Followers: {{ follower_count }} | Following: {{ following_count }}</p>
-
-{% if session.get('user_id') and session['user_id'] != user.id %}
-  <form action="{{ url_for('follow_user', user_id=user.id) }}" method="POST">
-    <button type="submit">
-      {% if is_following %}Unfollow{% else %}Follow{% endif %}
-    </button>
-  </form>
-{% endif %}
-
-<h3>Public Posts</h3>
-<ul>
-  {% for post in posts %}
-    <li>
-      <strong>{{ post.title }}</strong> - {{ post.timestamp }}
-      <p>{{ post.content }}</p>
-
-      <form action="{{ url_for('like_post', post_id=post.id) }}" method="POST" style="display:inline;">
-        <button type="submit">
-          ❤️ {{ post.like_count if post.like_count else 0 }}
-        </button>
-      </form>
-    </li>
-    <br><br>
-  {% else %}
-    <p>No public posts yet.</p>
-  {% endfor %}
-</ul>
+{% extends "base.html" %}
+{% block title %}{{ user.username }}’s profile{% endblock %}
+{% block content %}
+<section class="profile-head card">
+  <div class="profile-identity">
+    {% if user.profile_pic %}<img class="avatar profile-avatar" src="{{ url_for('static', filename=user.profile_pic.split('static/', 1)[-1]) }}" alt="">{% else %}<span class="avatar profile-avatar" aria-hidden="true">{{ user.username[0]|upper }}</span>{% endif %}
+    <div><p class="eyebrow">Writer profile</p><h1>{{ user.username }}</h1>{% if user.bio %}<p class="muted">{{ user.bio }}</p>{% endif %}</div>
+  </div>
+  <div class="profile-stats"><div><strong>{{ follower_count }}</strong><span>Followers</span></div><div><strong>{{ following_count }}</strong><span>Following</span></div><div><strong>{{ posts|length }}</strong><span>Public stories</span></div></div>
+  {% if session.get('user_id') == user.id %}
+    <div class="actions"><a class="button secondary" href="{{ url_for('dashboard') }}">My dashboard</a></div>
+  {% elif session.get('user_id') %}
+    <form method="post" action="{{ url_for('follow_user', user_id=user.id) }}"><button class="button{% if is_following %} secondary{% endif %}" type="submit">{{ 'Unfollow' if is_following else 'Follow' }}</button></form>
+  {% endif %}
+</section>
+<section aria-labelledby="writing"><div class="section-bar"><div><p class="eyebrow">From this writer</p><h2 id="writing">Public stories</h2></div></div>
+  {% if posts %}<div class="story-grid">{% for post in posts %}
+    <article class="card story-card">
+      <div class="story-meta"><span class="badge">Story {{ "%02d"|format(loop.index) }}</span><span>{{ post.timestamp[:10] if post.timestamp else '' }}</span></div>
+      <h3><a href="{{ url_for('view_post', post_id=post.id) }}">{{ post.title }}</a></h3><p class="story-excerpt">{{ post.content }}</p>
+      <div class="story-actions"><a class="text-link" href="{{ url_for('view_post', post_id=post.id) }}" aria-label="Read {{ post.title }}">Read story <span aria-hidden="true">↗</span></a><form method="post" action="{{ url_for('like_post', post_id=post.id) }}"><button class="like" type="submit" aria-label="Like {{ post.title }} ({{ post.like_count or 0 }} likes)"><span aria-hidden="true">♡</span> {{ post.like_count or 0 }}</button></form></div>
+    </article>
+  {% endfor %}</div>{% else %}<p class="empty">No public stories from this writer yet.</p>{% endif %}
+</section>
+{% endblock %}
