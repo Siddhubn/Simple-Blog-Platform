@@ -1,33 +1,54 @@
-<h2>Welcome, {{ session.username }}</h2>
-<a href="{{ url_for('logout') }}">Logout</a> | 
-<a href="{{ url_for('create') }}">Create New Post</a> |
-<a href="{{ url_for('index') }}">Posts</a> |
-<a href="{{ url_for('profile', user_id=session['user_id']) }}">Profile</a>
-
-<h3>Update Profile</h3>
-<form action="{{ url_for('upload_profile_pic') }}" method="POST" enctype="multipart/form-data">
-  <textarea name="bio" placeholder="Your bio">{{ user.bio }}</textarea><br>
-  <input type="file" name="profile_pic"><br>
-  <button type="submit">Update</button>
-</form>
-
-<h3>Your Posts</h3>
-
-<ul>
-  {% for post in posts %}
-    <li>
-      <strong>{{ post.title }}</strong> - {{ post.timestamp }}<br>
-      {% if post.is_public %}
-        <span style="color: green;">Public</span>
-      {% else %}
-        <span style="color: red;">Private</span>
-      {% endif %}
-      <p>{{ post.content }}</p>
-
-      <a href="{{ url_for('edit', post_id=post.id) }}">Edit</a> |
-      <form action="{{ url_for('delete', post_id=post.id) }}" method="POST" style="display:inline;">
-        <button type="submit" onclick="return confirm('Are you sure?')">Delete</button>
-      </form>
-    </li>
-  {% endfor %}
-</ul>
+{% extends "base.html" %}
+{% block title %}Writer’s desk{% endblock %}
+{% block body_class %}author-page{% endblock %}
+{% block content %}
+<header class="page-head">
+  <p class="eyebrow">Writer’s desk</p>
+  <h1>Hello, {{ session.username }}.</h1>
+  <p class="muted">Write something new, revisit a story, or update your profile picture.</p>
+  <div class="actions">
+    <a class="button" href="{{ url_for('create') }}">Write a story <span aria-hidden="true">↗</span></a>
+    <a class="button secondary" href="{{ url_for('profile', user_id=session['user_id']) }}">View profile</a>
+  </div>
+</header>
+<div class="dashboard-grid">
+  <section class="stack" aria-labelledby="stories-heading">
+    <h2 id="stories-heading">Your stories <span class="badge">{{ posts|length }}</span></h2>
+    {% for post in posts %}
+      <article class="card stack post-row">
+        <div>
+          <span class="badge">{{ 'Public' if post.is_public else 'Unlisted' }}</span>
+          <time class="muted" datetime="{{ post.timestamp|replace(' ', 'T') }}">{{ post.timestamp }}</time>
+        </div>
+        <h3>{{ post.title }}</h3>
+        <p>{{ post.content|truncate(220, false, '…') }}</p>
+        <div class="actions">
+          <a class="button secondary" href="{{ url_for('edit', post_id=post.id) }}">Edit<span class="sr-only"> {{ post.title }}</span></a>
+          <form action="{{ url_for('delete', post_id=post.id) }}" method="post" onsubmit="return confirm('Are you sure you want to delete this post?');">
+            <button class="button danger" type="submit">Delete<span class="sr-only"> {{ post.title }}</span></button>
+          </form>
+        </div>
+      </article>
+    {% else %}
+      <div class="card stack empty">
+        <h3>No stories yet</h3>
+        <p>Your first story starts with a title and a few words.</p>
+        <div><a class="button" href="{{ url_for('create') }}">Write your first story</a></div>
+      </div>
+    {% endfor %}
+  </section>
+  <aside class="card stack" aria-labelledby="picture-heading">
+    <div><p class="eyebrow">Your profile</p><h2 id="picture-heading">Profile picture</h2></div>
+    <form class="stack" action="{{ url_for('upload_profile_pic') }}" method="post" enctype="multipart/form-data">
+      <label class="field" for="profile-bio">Bio
+        <textarea id="profile-bio" name="bio" rows="3" aria-describedby="bio-note">{{ user.bio or '' }}</textarea>
+      </label>
+      <small class="hint" id="bio-note">This upload changes your picture only.</small>
+      <label class="field" for="profile-pic">Choose a picture
+        <input id="profile-pic" type="file" name="profile_pic">
+      </label>
+      <div><button class="button secondary" type="submit">Update picture</button></div>
+    </form>
+  </aside>
+</div>
+{% endblock %}
