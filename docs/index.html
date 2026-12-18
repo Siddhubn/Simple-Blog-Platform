@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Simple Blog Platform — Accounts, posts, and a public feed</title>
+  <meta name="description" content="Simple Blog Platform is a Flask app that stores accounts and posts in SQLite. Signed-in users write, edit, comment, like, and follow other writers.">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b0b0b">
+  <link rel="canonical" href="https://siddhubn.github.io/Simple-Blog-Platform/">
+  <meta property="og:title" content="Simple Blog Platform">
+  <meta property="og:description" content="Simple Blog Platform is a Flask app that stores accounts and posts in SQLite. Signed-in users write, edit, comment, like, and follow other writers.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://siddhubn.github.io/Simple-Blog-Platform/">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#content">Simple Blog Platform</a>
+      <nav class="site-nav" aria-label="Sections">
+        <ul role="list">
+          <li><a href="#what">What it is</a></li>
+          <li><a href="#used">Where it's used</a></li>
+          <li><a href="#run">Run locally</a></li>
+          <li><a href="#stack">Tech stack</a></li>
+          <li><a href="#future">Future scope</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="content">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="kicker">Python · Flask · SQLite</p>
+          <h1 id="content" tabindex="-1">Simple Blog Platform</h1>
+          <p class="tagline">Sign in, write a post, and choose whether it shows on the public feed.</p>
+          <ul class="badges" role="list" aria-label="Technologies">
+            <li>Python</li>
+            <li>Flask</li>
+            <li>SQLite</li>
+            <li>Jinja</li>
+            <li>Werkzeug</li>
+            <li>python-dotenv</li>
+          </ul>
+          <div class="hero-actions">
+            <a class="btn btn-github" href="https://github.com/Siddhubn/Simple-Blog-Platform">View on GitHub</a>
+          </div>
+        </div>
+        <aside class="hero-aside">
+          <svg class="mark" viewBox="0 0 160 160" fill="none" aria-hidden="true">
+            <rect x="34" y="22" width="92" height="116" rx="4" stroke="#ffffff" stroke-width="3"/>
+            <path d="M34 48h92" stroke="#e10600" stroke-width="3"/>
+            <path d="M50 68h60M50 84h60M50 100h40" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+            <rect x="96" y="108" width="36" height="28" fill="#e10600"/>
+          </svg>
+          <dl class="aside-facts">
+            <div>
+              <dt>On screen</dt>
+              <dd>the pages say Fieldnotes</dd>
+            </div>
+            <div>
+              <dt>Feed</dt>
+              <dd>public posts, newest first</dd>
+            </div>
+            <div>
+              <dt>Store</dt>
+              <dd>SQLite file database.db</dd>
+            </div>
+          </dl>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" id="what" aria-labelledby="what-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">01</p>
+          <h2 id="what-heading">What it is</h2>
+        </div>
+        <div class="prose">
+          <p>Simple Blog Platform is a Flask site you run on your own machine. The templates call it Fieldnotes. Accounts, posts, likes, follows, and comments are rows in <code>database.db</code>.</p>
+          <p>A signed-in user writes at <code>/create</code>. The public checkbox starts checked. If it is submitted, the route stores <code>is_public</code> as 1 and the home page lists the post. If the box is off, the route stores 0. The create form says a direct link can still open that post. <code>/post/&lt;id&gt;</code> loads by id and does not check <code>is_public</code>, so that note matches the code.</p>
+          <p>The home page lists public posts, newest <code>timestamp</code> first. A post page shows the text, the like count, and the comments. Liking is a POST to <code>/like/&lt;id&gt;</code>. If that user has no like row yet, the route inserts one and adds 1 to <code>like_count</code>. It does not remove a like, and it always redirects to <code>/</code>.</p>
+          <p>The README still describes an older app: create, view, and delete, with no accounts. <code>app.py</code> already has register, login, edit, comments, likes, follows, and profile pictures.</p>
+        </div>
+        <div class="card-grid">
+          <article class="card">
+            <h3>Accounts</h3>
+            <p><code>/register</code> takes a username, email, and password. The password is hashed with Werkzeug before it is stored. <code>/login</code> checks the hash and saves <code>user_id</code> and <code>username</code> on the session. <code>/logout</code> clears the session.</p>
+          </article>
+          <article class="card">
+            <h3>Public feed</h3>
+            <p><code>/</code> selects posts where <code>is_public</code> is 1, ordered by <code>timestamp</code> descending. Each card links to the post and offers a like button. A signed-out like attempt is sent to <code>/login</code>.</p>
+          </article>
+          <article class="card">
+            <h3>Write and edit</h3>
+            <p><code>/create</code> and <code>/edit/&lt;id&gt;</code> take a title, the story, and the public checkbox. Both routes redirect to <code>/login</code> when there is no session. Edit and delete only run when the post belongs to that user. Delete is POST <code>/delete/&lt;id&gt;</code>.</p>
+          </article>
+          <article class="card">
+            <h3>Dashboard</h3>
+            <p><code>/dashboard</code> lists the signed-in user's posts, public and unlisted, with edit and delete. The same page has a profile-picture form that posts to <code>/upload_profile_pic</code>.</p>
+          </article>
+          <article class="card">
+            <h3>Comments</h3>
+            <p>On <code>/post/&lt;id&gt;</code>, a signed-in user posts to <code>/post/&lt;id&gt;/comment</code>. The page lists rows from the comments table. The comment's author can POST to <code>/comment/&lt;id&gt;/delete</code>.</p>
+          </article>
+          <article class="card">
+            <h3>Profiles and follows</h3>
+            <p><code>/profile/&lt;id&gt;</code> shows that user's public posts, plus follower and following counts. POST <code>/follow/&lt;id&gt;</code> inserts a followers row, or deletes it if one already exists, then returns to the profile.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="used" aria-labelledby="used-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">02</p>
+          <h2 id="used-heading">Where it's used</h2>
+        </div>
+        <div class="prose">
+          <p>You run this yourself. The repo has no Procfile, no Render or Vercel config, and no hosted URL. It fits a few people who want accounts and one shared feed on a machine they control.</p>
+        </div>
+        <div class="split-grid">
+          <article class="card">
+            <h3>A public reading list</h3>
+            <p>Open <code>/</code> to read posts that were marked public. The feed does not show author names. The query selects from <code>posts</code> only.</p>
+          </article>
+          <article class="card">
+            <h3>One writer's desk</h3>
+            <p>After sign-in, <code>/dashboard</code> is the list of that account's posts, including ones left off the feed, with edit and delete.</p>
+          </article>
+          <article class="card">
+            <h3>A profile someone can follow</h3>
+            <p><code>/profile/&lt;id&gt;</code> is the public face of an account: picture if one was uploaded, follow counts, and that writer's public posts.</p>
+          </article>
+          <article class="card">
+            <h3>A post with responses</h3>
+            <p><code>/post/&lt;id&gt;</code> is the reading page. Signed-in readers can leave a comment. Signed-out readers get a link to <code>/login</code>.</p>
+          </article>
+        </div>
+        <p class="prose">An unlisted post is left out of the home feed and out of profile lists. Opening the post URL still returns it. The create and edit forms say the same thing. Unknown paths render <code>templates/404.html</code> with status 404.</p>
+      </div>
+    </section>
+
+    <section class="section" id="run" aria-labelledby="run-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">03</p>
+          <h2 id="run-heading">Run it locally</h2>
+        </div>
+        <div class="prose">
+          <h3>Prerequisites</h3>
+          <ul class="plain-list">
+            <li>Python with pip. The repo does not pin a Python version. <code>requirements.txt</code> pins Flask 3.1.0 and Werkzeug 3.1.3. <code>gunicorn</code> and <code>python-dotenv</code> have no version.</li>
+            <li>A <code>SECRET_KEY</code> value if you want signed sessions. The name and the missing fallback are below. The process still starts when the variable is unset.</li>
+          </ul>
+        </div>
+
+        <div class="copyable">
+          <div class="code-bar">
+            <p class="block-label" id="label-install">Clone and install</p>
+            <div class="copy">
+              <button type="button" class="copy-button" command="--copy" commandfor="cmd-install" aria-label="Copy install commands">
+                <svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"></use></svg>
+                <svg class="icon icon-check" aria-hidden="true"><use href="#i-check"></use></svg>
+              </button>
+              <span class="tip" role="status"></span>
+            </div>
+          </div>
+          <pre tabindex="0" role="region" aria-labelledby="label-install"><code id="cmd-install">git clone https://github.com/Siddhubn/Simple-Blog-Platform/
+cd Simple-Blog-Platform
+pip install -r requirements.txt</code></pre>
+        </div>
+        <p>The clone URL is the one in the README. The README does not install from <code>requirements.txt</code>. Its next step is <code>venv/Scripts/activate</code>, and the comment on that line repeats <code>venv\Scripts\activate</code>. Both are the Windows activator. The repo has no <code>venv</code> directory and no command that creates one.</p>
+
+        <h3>Environment variables</h3>
+        <p><code>load_dotenv()</code> runs when <code>app.py</code> is imported. The only name the code reads is below. There is no <code>.env.example</code>. <code>.gitignore</code> lists <code>.env</code>, so a local file with that name is not in the repo. Do not commit the value.</p>
+        <dl class="env-list">
+          <div>
+            <dt>SECRET_KEY</dt>
+            <dd>Flask session secret. <code>app.config['SECRET_KEY']</code> is set from <code>os.getenv('SECRET_KEY')</code>. If it is unset, that call returns <code>None</code>. The source does not set a fallback.</dd>
+          </div>
+        </dl>
+
+        <h3>Database</h3>
+        <p>The app does not create tables on startup. It opens <code>database.db</code> in the working directory. That file is already in the repo, with <code>users</code>, <code>posts</code>, <code>likes</code>, <code>followers</code>, and <code>comments</code>. Post 1 and user 1 are in that file, so the sample URLs below resolve against the included data.</p>
+        <p><code>init_db.py</code> is the script that applies <code>schema.sql</code>. It fails on the current schema:</p>
+
+        <div class="copyable">
+          <div class="code-bar">
+            <p class="block-label" id="label-init">Rebuild tables</p>
+            <div class="copy">
+              <button type="button" class="copy-button" command="--copy" commandfor="cmd-init" aria-label="Copy database init command">
+                <svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"></use></svg>
+                <svg class="icon icon-check" aria-hidden="true"><use href="#i-check"></use></svg>
+              </button>
+              <span class="tip" role="status"></span>
+            </div>
+          </div>
+          <pre tabindex="0" role="region" aria-labelledby="label-init"><code id="cmd-init">python init_db.py</code></pre>
+        </div>
+        <p>SQLite stops on the comments table with <code>near "INDEX": syntax error</code>. <code>schema.sql</code> puts <code>INDEX (post_id)</code> inside <code>CREATE TABLE</code>, which SQLite does not accept. Statements before that line still run, so a new file can end up with users, posts, likes, and followers, and no comments table. The <code>database.db</code> already in the repo includes comments, built without that clause. Keep that file and you do not need this command.</p>
+
+        <div class="copyable">
+          <div class="code-bar">
+            <p class="block-label" id="label-run">Start</p>
+            <div class="copy">
+              <button type="button" class="copy-button" command="--copy" commandfor="cmd-run" aria-label="Copy start command">
+                <svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"></use></svg>
+                <svg class="icon icon-check" aria-hidden="true"><use href="#i-check"></use></svg>
+              </button>
+              <span class="tip" role="status"></span>
+            </div>
+          </div>
+          <pre tabindex="0" role="region" aria-labelledby="label-run"><code id="cmd-run">python app.py</code></pre>
+        </div>
+        <p>That is the command in the README. <code>app.py</code> calls <code>app.run(debug=True)</code>, so the debugger is on. Flask's default is <code>http://127.0.0.1:5000/</code>, which is the URL the README tells you to open. There is no <code>PORT</code> setting in the source.</p>
+        <p>Then open:</p>
+        <ul class="route-list">
+          <li><code>http://127.0.0.1:5000/</code> public feed</li>
+          <li><code>http://127.0.0.1:5000/register</code> create an account</li>
+          <li><code>http://127.0.0.1:5000/login</code> sign in</li>
+          <li><code>http://127.0.0.1:5000/dashboard</code> your posts, or a redirect to login</li>
+          <li><code>http://127.0.0.1:5000/create</code> write a post, or a redirect to login</li>
+          <li><code>http://127.0.0.1:5000/post/1</code> one post and its comments</li>
+          <li><code>http://127.0.0.1:5000/profile/1</code> one writer's public posts</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="stack" aria-labelledby="stack-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">04</p>
+          <h2 id="stack-heading">Tech stack</h2>
+        </div>
+        <ul class="stack" role="list">
+          <li>
+            <strong>Python</strong>
+            <p><code>app.py</code> is the process you start. The repo does not pin a Python version.</p>
+          </li>
+          <li>
+            <strong>Flask 3.1.0</strong>
+            <p>Routes live in <code>app.py</code>. Pages are Jinja templates in <code>templates/</code>. <code>requirements.txt</code> pins this version.</p>
+          </li>
+          <li>
+            <strong>Jinja and editorial.css</strong>
+            <p><code>templates/base.html</code> is the shared layout. The header brand in the app is Fieldnotes. Styles are <code>static/editorial.css</code>.</p>
+          </li>
+          <li>
+            <strong>SQLite</strong>
+            <p>The <code>sqlite3</code> module opens <code>database.db</code>. <code>schema.sql</code> is the table list <code>init_db.py</code> tries to apply. Rows are returned as <code>sqlite3.Row</code>.</p>
+          </li>
+          <li>
+            <strong>Werkzeug 3.1.3</strong>
+            <p><code>generate_password_hash</code> and <code>check_password_hash</code> handle passwords. <code>secure_filename</code> names an uploaded profile picture. Pinned in <code>requirements.txt</code>.</p>
+          </li>
+          <li>
+            <strong>python-dotenv</strong>
+            <p><code>load_dotenv()</code> runs at import, then <code>os.getenv('SECRET_KEY')</code> reads the secret. No version pin.</p>
+          </li>
+          <li>
+            <strong>gunicorn</strong>
+            <p>Listed in <code>requirements.txt</code> with no version. No module, Procfile, or config in the repo starts it.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="future" aria-labelledby="future-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">05</p>
+          <h2 id="future-heading">Future scope</h2>
+        </div>
+        <div class="prose">
+          <p>These are the next steps already implied by the code and the docs, not a new product plan.</p>
+        </div>
+        <ol class="steps">
+          <li>Take <code>INDEX (post_id)</code> out of the comments <code>CREATE TABLE</code> in <code>schema.sql</code>, or move it to a separate <code>CREATE INDEX</code>. Until then, <code>python init_db.py</code> errors and does not create the comments table.</li>
+          <li>Update the README so it matches <code>app.py</code>. It still says the app only creates, views, and deletes posts, and its future list still asks for accounts and editing. The install steps skip <code>pip install -r requirements.txt</code> and <code>SECRET_KEY</code>, and they only show the Windows <code>venv</code> activator.</li>
+          <li>Save the bio field, or remove it. The dashboard form posts <code>bio</code>, and <code>profile.html</code> prints <code>user.bio</code> when it is set. <code>schema.sql</code> has no bio column, and <code>upload_profile_pic</code> never reads <code>bio</code>. The hint under the field says the upload changes the picture only.</li>
+          <li>Join <code>users</code> when <code>view_post</code> loads comments. The query is <code>SELECT * FROM comments</code>, and that table has <code>user_id</code> but no username. The template then shows the signed-in name for your own row, or the word Reader for everyone else.</li>
+          <li>In <code>delete_comment</code>, redirect only when the comment row exists. After the owner check, the function reads <code>comment['post_id']</code>. If the id matched nothing, that line has no row.</li>
+          <li><code>templates/post.html</code> is unused. <code>view_post</code> renders <code>view_post.html</code>. The old file still prints <code>post[1]</code> and <code>post[2]</code>.</li>
+          <li>Start gunicorn, or drop it from <code>requirements.txt</code>. Nothing in the repo calls it, and there is no <code>wsgi</code> module.</li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Built by <a href="https://github.com/Siddhubn">Siddharth B N</a></p>
+    </div>
+  </footer>
+
+  <svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true">
+    <symbol id="i-copy" viewBox="0 0 24 24">
+      <rect x="8" y="8" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.75"></rect>
+      <path d="M16 8V5H4v12h3" fill="none" stroke="currentColor" stroke-width="1.75"></path>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <path d="M5 12.5 10 17.5 19 7.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path>
+    </symbol>
+  </svg>
+  <script src="script.js"></script>
+</body>
+</html>

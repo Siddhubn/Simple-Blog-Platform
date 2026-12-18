@@ -1,5 +1,7 @@
 # Simple Blog Platform
 
+**Live site:** https://siddhubn.github.io/Simple-Blog-Platform/
+
 This is a simple blog platform built using Flask with HTML and CSS for the frontend. It allows users to create, view, and delete blog posts.
 ---
 ## Features
